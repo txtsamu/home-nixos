@@ -271,18 +271,6 @@ in
               labels.name = "switch-254";
             }
             {
-              targets = [ "192.168.50.60" ];
-              labels.name = "switch-60";
-            }
-            {
-              targets = [ "192.168.50.22" ];
-              labels.name = "switch-22";
-            }
-            {
-              targets = [ "192.168.50.23" ];
-              labels.name = "switch-23";
-            }
-            {
               targets = [ "192.168.50.26" ];
               labels.name = "switch-26";
             }
@@ -295,28 +283,8 @@ in
               labels.name = "lan-8";
             }
             {
-              targets = [ "192.168.50.14" ];
-              labels.name = "lan-14";
-            }
-            {
               targets = [ "192.168.50.15" ];
               labels.name = "lan-15";
-            }
-            {
-              targets = [ "192.168.50.16" ];
-              labels.name = "lan-16";
-            }
-            {
-              targets = [ "192.168.50.53" ];
-              labels.name = "lan-53";
-            }
-            {
-              targets = [ "192.168.50.55" ];
-              labels.name = "lan-55";
-            }
-            {
-              targets = [ "192.168.50.59" ];
-              labels.name = "lan-59";
             }
             {
               targets = [ "1.1.1.1" ];
@@ -375,7 +343,7 @@ in
               labels.name = "memos";
             }
             {
-              targets = [ "http://127.0.0.1:8084/healthcheck.json" ];
+              targets = [ "http://127.0.0.1:8084/auth/login" ];
               labels.name = "passbolt";
             }
             {
