@@ -7,6 +7,9 @@
     disko.inputs.nixpkgs.follows = "nixpkgs";
     agenix.url = "github:ryantm/agenix";
     agenix.inputs.nixpkgs.follows = "nixpkgs";
+    quadlet-nix.url = "github:SEIAROTg/quadlet-nix";
+    copyparty.url = "github:9001/copyparty";
+    copyparty.inputs.nixpkgs.follows = "nixpkgs";
   };
 
   outputs =
@@ -15,6 +18,8 @@
       nixpkgs,
       disko,
       agenix,
+      quadlet-nix,
+      copyparty,
       ...
     }:
     let
@@ -27,6 +32,9 @@
         modules = [
           disko.nixosModules.disko
           agenix.nixosModules.default
+          quadlet-nix.nixosModules.quadlet
+          copyparty.nixosModules.default
+          { nixpkgs.overlays = [ copyparty.overlays.default ]; }
           # Shows up as "Configuration Revision" in `nixos-rebuild
           # list-generations` - ties each generation to a commit.
           { system.configurationRevision = self.rev or self.dirtyRev or null; }

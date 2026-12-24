@@ -35,17 +35,6 @@
 #   of fighting the script's version assumption.
 { config, ... }:
 {
-  fileSystems."/mnt/photos" = {
-    device = "192.168.50.10:/mnt/data/photos";
-    fsType = "nfs4";
-    options = [
-      "_netdev"
-      "nofail"
-      "x-systemd.automount"
-      "x-systemd.idle-timeout=0"
-    ];
-  };
-
   systemd.services.tiktok-bot = {
     description = "TikTok Bulk Downloader Telegram Bot";
     after = [

@@ -6,6 +6,9 @@
 {
   imports = [
     ./secrets.nix # T2  - done
+    ./storage.nix # host NFS4 mounts to TrueNAS
+    ./databases.nix # host PostgreSQL 16, MariaDB, localhost Nginx, Podman/Quadlet
+    ./backups.nix # nightly DB dumps + Restic SFTP to TrueNAS
     ./dns.nix # T3  - done
     ./proxy.nix # T4  - done
     ./tunnel.nix # T5  - done
