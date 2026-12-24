@@ -101,8 +101,9 @@
       sync_pg() {
         local user="$1" file="$2" pw
         pw=$(tr -d '\r\n' < "$file")
-        runuser -u postgres -- psql -v ON_ERROR_STOP=1 -v user="$user" -v pw="$pw" \
-          -c "ALTER ROLE :\"user\" WITH PASSWORD :'pw';" >/dev/null
+        runuser -u postgres -- psql -v ON_ERROR_STOP=1 -v user="$user" -v pw="$pw" >/dev/null <<EOF
+ALTER ROLE :"user" WITH PASSWORD :'pw';
+EOF
       }
 
       sync_pg forgejo "${config.age.secrets.forgejo-db-password.path}"
