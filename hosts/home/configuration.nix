@@ -40,6 +40,10 @@
     ./apps/nextcloud.nix
     # Wave 5C migrated apps
     ./apps/immich.nix
+    # Phase 6 monitoring stack
+    ./apps/monitoring-tsdb.nix
+    ./apps/monitoring-exporters.nix
+    ./apps/monitoring-scrape.nix
   ];
 
   # Fix for initrd hang on boot: this VM uses a virtio-scsi-pci controller

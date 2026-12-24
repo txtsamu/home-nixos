@@ -88,6 +88,7 @@
       "/var/lib/victoriametrics"
       "/var/lib/technitium-dns-server"
       "/opt/tiktok-bot"
+      "/opt/vm-bot"
       "/root/.hermes"
     ];
     exclude = [
