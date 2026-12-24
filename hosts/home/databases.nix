@@ -96,36 +96,36 @@
       RemainAfterExit = true;
     };
     script = ''
-      set -euo pipefail
+            set -euo pipefail
 
-      sync_pg() {
-        local user="$1" file="$2" pw
-        pw=$(tr -d '\r\n' < "$file")
-        runuser -u postgres -- psql -v ON_ERROR_STOP=1 -v user="$user" -v pw="$pw" >/dev/null <<EOF
-ALTER ROLE :"user" WITH PASSWORD :'pw';
-EOF
-      }
+            sync_pg() {
+              local user="$1" file="$2" pw
+              pw=$(tr -d '\r\n' < "$file")
+              runuser -u postgres -- psql -v ON_ERROR_STOP=1 -v user="$user" -v pw="$pw" >/dev/null <<EOF
+      ALTER ROLE :"user" WITH PASSWORD :'pw';
+      EOF
+            }
 
-      sync_pg forgejo "${config.age.secrets.forgejo-db-password.path}"
-      sync_pg nextcloud "${config.age.secrets.nextcloud-db-password.path}"
+            sync_pg forgejo "${config.age.secrets.forgejo-db-password.path}"
+            sync_pg nextcloud "${config.age.secrets.nextcloud-db-password.path}"
 
-      sync_maria() {
-        local user="$1" db="$2" file="$3" hosts="$4" pw esc q="'"
-        pw=$(tr -d '\r\n' < "$file")
-        esc=$(printf '%s' "$pw" | sed "s/$q/$q$q/g")
-        for h in $hosts; do
-          mariadb -e "
-            CREATE USER IF NOT EXISTS '$user'@'$h' IDENTIFIED BY '$esc';
-            ALTER USER '$user'@'$h' IDENTIFIED BY '$esc';
-            GRANT ALL PRIVILEGES ON \`$db\`.* TO '$user'@'$h';
-          "
-        done
-      }
+            sync_maria() {
+              local user="$1" db="$2" file="$3" hosts="$4" pw esc q="'"
+              pw=$(tr -d '\r\n' < "$file")
+              esc=$(printf '%s' "$pw" | sed "s/$q/$q$q/g")
+              for h in $hosts; do
+                mariadb -e "
+                  CREATE USER IF NOT EXISTS '$user'@'$h' IDENTIFIED BY '$esc';
+                  ALTER USER '$user'@'$h' IDENTIFIED BY '$esc';
+                  GRANT ALL PRIVILEGES ON \`$db\`.* TO '$user'@'$h';
+                "
+              done
+            }
 
-      sync_maria bookstack bookstack "${config.age.secrets.bookstack-db-password.path}" "localhost 127.0.0.1"
-      sync_maria passbolt passbolt "${config.age.secrets.passbolt-db-password.path}" "localhost 127.0.0.1 10.88.%"
-      sync_maria kuma kuma "${config.age.secrets.uptime-kuma-db-password.path}" "localhost 127.0.0.1"
-      mariadb -e "FLUSH PRIVILEGES;"
+            sync_maria bookstack bookstack "${config.age.secrets.bookstack-db-password.path}" "localhost 127.0.0.1"
+            sync_maria passbolt passbolt "${config.age.secrets.passbolt-db-password.path}" "localhost 127.0.0.1 10.88.%"
+            sync_maria kuma kuma "${config.age.secrets.uptime-kuma-db-password.path}" "localhost 127.0.0.1"
+            mariadb -e "FLUSH PRIVILEGES;"
     '';
   };
 

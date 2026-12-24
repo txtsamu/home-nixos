@@ -11,25 +11,17 @@ permissions:
 
 jobs:
   check:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64, fedora]
+    # Security guard: this is a public repo on a self-hosted runner.
+    # Never run untrusted external fork PRs on moo@fedora.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     steps:
       - uses: actions/checkout@v7
-      - uses: cachix/install-nix-action@v31
-        with:
-          extra_nix_config: |
-            experimental-features = nix-command flakes
       # Formatting check + full evaluation of nixosConfigurations.home
       # (a broken module fails here instead of at `nixos-rebuild switch`).
       - name: nix flake check
         run: nix flake check --show-trace
-      # Full build of the system closure - catches build-time failures
-      # (broken fetches, hash mismatches, failing derivations) before a
-      # switch on the host. Possible since the checkmk agent (fetched from a
-      # LAN-only server) was removed on 2026-09-28.
-      - name: Free disk space
-        run: |
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
-          df -h /
+      # Full build of the system closure using fedora's persistent /nix/store.
       - name: Build system closure
         run: |
           nix build -L .#nixosConfigurations.home.config.system.build.toplevel
