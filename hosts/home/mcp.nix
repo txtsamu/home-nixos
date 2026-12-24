@@ -24,6 +24,10 @@ let
   # `python`/`hermes` resolve there), then Nix node, the source's
   # node_modules .bin (sidecar tooling), then system + /usr/local.
   basePath = "${hermesBin}:${nodeBin}:/opt/hermes-source/node_modules/.bin:/run/current-system/sw/bin:/usr/local/bin:/usr/bin:/bin";
+  # Standard NixOS nix-ld buildEnv output (nixos/modules/programs/nix-ld.nix).
+  # environment.sessionVariables only covers login shells, so systemd units
+  # that spawn generic Linux binaries need this passed explicitly.
+  nixLdLibraryPath = "/run/current-system/sw/share/nix-ld/lib";
 in
 {
   # python3.13 + nodejs_22 referenced by the system so the venv base
@@ -45,6 +49,19 @@ in
   # similarly-vendored binary, not just uv.
   programs.nix-ld.enable = true;
 
+  # cua-driver (Hermes computer-use tool, installed by `hermes update`) is a
+  # generic Linux binary linking libxkbcommon/libX11/libXi/libXtst. Put them
+  # in the nix-ld library path, and pass NIX_LD_LIBRARY_PATH into the service
+  # so the gateway's child processes (cua-driver probes, uv, etc.) can use it.
+  # The path is the standard NixOS nix-ld buildEnv output (see nixos/modules/
+  # programs/nix-ld.nix); environment.sessionVariables only covers login shells.
+  programs.nix-ld.libraries = with pkgs; [
+    libxkbcommon
+    libX11
+    libXi
+    libXtst
+  ];
+
   systemd.services.hermes-gateway = {
     description = "Hermes Agent Gateway - Messaging Platform Integration";
     after = [ "network-online.target" ];
@@ -65,6 +82,7 @@ in
         "VIRTUAL_ENV=${hermesVenv}"
         "HERMES_HOME=/root/.hermes"
         "HERMES_SUPERVISED_CHILD=1"
+        "NIX_LD_LIBRARY_PATH=${nixLdLibraryPath}"
       ];
       Restart = "always";
       RestartSec = "5";
@@ -96,6 +114,7 @@ in
       Environment = [
         "HOME=/root"
         "PATH=${basePath}"
+        "NIX_LD_LIBRARY_PATH=${nixLdLibraryPath}"
       ];
       StandardOutput = "journal";
       StandardError = "journal";
