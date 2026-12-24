@@ -73,7 +73,10 @@
   virtualisation.podman = {
     enable = true;
     autoPrune.enable = true;
-    defaultNetwork.settings.dns_enabled = true;
+    # Technitium DNS binds 0.0.0.0:53 on this host, so aardvark-dns cannot bind
+    # 10.88.0.1:53. Standalone containers need no internal DNS, and multi-container
+    # stacks (Immich) use a shared Podman Pod (localhost).
+    defaultNetwork.settings.dns_enabled = false;
   };
   virtualisation.quadlet.enable = true;
 }

@@ -21,6 +21,18 @@
     ./provision.nix # out-of-store app artifacts (venvs, source checkouts)
     ./logging.nix # journal size cap + Technitium log retention
     ./nouride.nix # Nouride agent daemon (/srv/nouride), units written out for NixOS
+    # Wave 4A migrated apps
+    ./apps/cka-visual.nix
+    ./apps/uptime-kuma.nix
+    ./apps/vm-bot.nix
+    ./apps/copyparty.nix
+    ./apps/couchdb.nix
+    ./apps/memos.nix
+    # Wave 4B migrated apps
+    ./apps/bookstack.nix
+    ./apps/passbolt.nix
+    ./apps/gowa.nix
+    ./apps/cekping-agent.nix
   ];
 
   # Fix for initrd hang on boot: this VM uses a virtio-scsi-pci controller
