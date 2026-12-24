@@ -48,8 +48,6 @@ let
     "uptime.lan" = "192.168.50.247:3001";
     "bookstack.lan" = "192.168.50.241:80";
     "copyparty.lan" = "192.168.50.242:3923";
-    # suwayomi ClusterIP (its LoadBalancer IP .248 was released back to the pool)
-    "mihon.lan" = "10.43.206.59:4567";
 
     # Perses dashboard (metrics visualization on top of the VictoriaMetrics
     # instance from home-k8s-resource-rightsizing-victoriametrics.md).
