@@ -8,6 +8,14 @@
       security = {
         readonly = false;
       };
+      datasource = {
+        proxy = {
+          allowed_networks = [
+            "127.0.0.1/32"
+            "::1/128"
+          ];
+        };
+      };
       database = {
         file = {
           folder = "/var/lib/perses/data";

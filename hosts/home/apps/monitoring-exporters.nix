@@ -88,6 +88,10 @@ in
     containerConfig = {
       image = "docker.io/treydock/cgroup_exporter@sha256:a8da672810339cb5995b0f51ef6f16a024a640ae76208db598597b87dd636647";
       publishPorts = [ "127.0.0.1:9306:9306" ];
+      podmanArgs = [
+        "--cgroupns=host"
+        "--pid=host"
+      ];
       exec = "--config.paths=/system.slice --web.listen-address=:9306";
       volumes = [ "/sys/fs/cgroup:/sys/fs/cgroup:ro" ];
     };

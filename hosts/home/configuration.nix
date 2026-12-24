@@ -17,7 +17,6 @@
     ./camofox.nix # T9  - done
     ./headroom.nix # T11 - done
     ./tiktok-bot.nix # T10 - done
-    ./k3s.nix # T13 - done
     ./provision.nix # out-of-store app artifacts (venvs, source checkouts)
     ./logging.nix # journal size cap + Technitium log retention
     ./nouride.nix # Nouride agent daemon (/srv/nouride), units written out for NixOS
