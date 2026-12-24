@@ -21,6 +21,7 @@ in
   users.groups.nouride.gid = 994;
   users.groups.nr-agents.gid = 993;
   users.groups.nr-creds.gid = 992;
+  users.groups.nr-nourider.gid = 987;
 
   users.users.nouride = {
     uid = 996;
@@ -28,6 +29,16 @@ in
     group = "nouride";
     home = "${dir}/.nouride/home";
     shell = "/run/current-system/sw/bin/nologin";
+  };
+
+  users.users.nr-nourider = {
+    uid = 989;
+    isSystemUser = true;
+    group = "nr-nourider";
+    extraGroups = [ "nr-agents" ];
+    description = "nouride agent nourider";
+    home = "${dir}/.nouride/workspace/private/nourider";
+    shell = "/usr/sbin/nologin";
   };
 
   systemd.services.nouride = {
