@@ -43,8 +43,8 @@ let
   httpUpstreams = {
     # Migrated apps (T14-T18) - home's actual MetalLB LoadBalancer IPs,
     # matching warp-vm's live Caddyfile exactly.
-    "nextcloud.lan" = "192.168.50.250:80";
-    "immich.lan" = "192.168.50.251:2283";
+    "nextcloud.lan" = "127.0.0.1:8081";
+    "immich.lan" = "127.0.0.1:2283";
     "uptime.lan" = "127.0.0.1:3001";
     "bookstack.lan" = "127.0.0.1:8082";
     "copyparty.lan" = "127.0.0.1:3923";
@@ -52,12 +52,8 @@ let
     "couchdb.lan" = "127.0.0.1:5984";
     "gowa.lan" = "127.0.0.1:3002";
     "passbolt.lan" = "127.0.0.1:8084";
-
-    # Perses dashboard (metrics visualization on top of the VictoriaMetrics
-    # instance from home-k8s-resource-rightsizing-victoriametrics.md).
-    # Direct to the service's ClusterIP (kube-proxy rules apply node-wide,
-    # so the host network can reach it) - plain HTTP backend.
-    "perses.lan" = "10.43.155.107:8080";
+    "forgejo.lan" = "127.0.0.1:3500";
+    "perses.lan" = "127.0.0.1:8083";
 
     # Technitium's own web UI on this host - 127.0.0.1 keeps its local
     # meaning regardless of which host runs Caddy.

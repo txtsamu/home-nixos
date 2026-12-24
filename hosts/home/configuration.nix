@@ -33,6 +33,13 @@
     ./apps/passbolt.nix
     ./apps/gowa.nix
     ./apps/cekping-agent.nix
+    # Wave 5A migrated apps
+    ./apps/forgejo.nix
+    ./apps/perses.nix
+    # Wave 5B migrated apps
+    ./apps/nextcloud.nix
+    # Wave 5C migrated apps
+    ./apps/immich.nix
   ];
 
   # Fix for initrd hang on boot: this VM uses a virtio-scsi-pci controller

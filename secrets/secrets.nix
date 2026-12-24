@@ -25,6 +25,9 @@ in
   "passbolt-env.age".publicKeys = all;
   "passbolt-db-password.age".publicKeys = all;
   "forgejo-db-password.age".publicKeys = all;
+  "forgejo-internal-token.age".publicKeys = all;
+  "forgejo-jwt-secret.age".publicKeys = all;
+  "alertmanager-env.age".publicKeys = all;
   "nextcloud-db-password.age".publicKeys = all;
   "nextcloud-admin-password.age".publicKeys = all;
   "immich-server-env.age".publicKeys = all;

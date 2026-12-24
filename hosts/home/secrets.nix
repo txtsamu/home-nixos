@@ -21,6 +21,9 @@
     passbolt-env.file = ../../secrets/passbolt-env.age;
     passbolt-db-password.file = ../../secrets/passbolt-db-password.age;
     forgejo-db-password.file = ../../secrets/forgejo-db-password.age;
+    forgejo-internal-token.file = ../../secrets/forgejo-internal-token.age;
+    forgejo-jwt-secret.file = ../../secrets/forgejo-jwt-secret.age;
+    alertmanager-env.file = ../../secrets/alertmanager-env.age;
     nextcloud-db-password.file = ../../secrets/nextcloud-db-password.age;
     nextcloud-admin-password.file = ../../secrets/nextcloud-admin-password.age;
     immich-server-env.file = ../../secrets/immich-server-env.age;
