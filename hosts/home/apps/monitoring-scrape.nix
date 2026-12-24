@@ -441,7 +441,7 @@ in
             {
               action = "keep";
               source_labels = [ "__name__" ];
-              regex = "cgroup_cpu_total_seconds|cgroup_cpu_user_seconds|cgroup_cpu_system_seconds|cgroup_memory_used_bytes|cgroup_memory_rss_bytes|cgroup_memory_cache_bytes|cgroup_memory_total_bytes";
+              regex = "cgroup_cpu_(total|user|system)_seconds|cgroup_cpu_pressure_(percent|seconds_total)|cgroup_memory_(used|rss|cache|total)_bytes|cgroup_memory_(fail_count|pressure_percent|pressure_seconds_total)|cgroup_memsw_(used|total)_bytes|cgroup_io_pressure_(percent|seconds_total)";
             }
             {
               source_labels = [ "cgroup" ];

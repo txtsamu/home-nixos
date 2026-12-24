@@ -45,7 +45,7 @@ in
       enabledCollectors = [ "systemd" ];
       extraFlags = [
         "--collector.filesystem.mount-points-exclude=^/(dev|proc|sys|run|var/lib/kubelet|var/lib/rancher|var/lib/containerd)($|/)"
-        "--collector.systemd.unit-include=^.+\\.service$"
+        "--collector.systemd.unit-include=^.+\\.(service|timer)$"
         "--collector.systemd.enable-restarts-metrics"
         "--collector.systemd.enable-start-time-metrics"
         "--collector.systemd.enable-task-metrics"
