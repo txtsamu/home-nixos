@@ -14,7 +14,8 @@
 
   virtualisation.quadlet.containers.immich-postgres = {
     containerConfig = {
-      image = "ghcr.io/immich-app/postgres:19-vectorchord1.5.0";
+      # ghcr.io/immich-app/postgres:19-vectorchord1.5.0
+      image = "ghcr.io/immich-app/postgres@sha256:a1c18549fff597b92a7b7dbe25aac3f0a284195b2ca49d89a5fb15a1a226e0c3";
       pod = config.virtualisation.quadlet.pods.immich.ref;
       shmSize = "128m";
       environments = {
@@ -47,7 +48,8 @@
 
   virtualisation.quadlet.containers.immich-server = {
     containerConfig = {
-      image = "ghcr.io/immich-app/immich-server:v4.0.0";
+      # ghcr.io/immich-app/immich-server:v4.0.1
+      image = "ghcr.io/immich-app/immich-server@sha256:f77527b0defb6cb2a031913d654664096258383d80888cae77c15661b9593907";
       pod = config.virtualisation.quadlet.pods.immich.ref;
       environments = {
         DB_HOSTNAME = "127.0.0.1";

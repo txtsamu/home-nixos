@@ -79,21 +79,32 @@
       "/var/lib/nextcloud"
       "/var/lib/bookstack"
       "/var/lib/couchdb"
-      "/var/lib/uptime-kuma"
       "/var/lib/memos"
       "/var/lib/memogram"
       "/var/lib/passbolt"
       "/var/lib/gowa"
-      "/var/lib/perses"
-      "/var/lib/victoriametrics"
-      "/var/lib/technitium-dns-server"
+      # DynamicUser services live under /var/lib/private/*; /var/lib/<name> is
+      # only a symlink and Restic does not follow symlinks.
+      "/var/lib/private/uptime-kuma"
+      "/var/lib/private/perses"
+      "/var/lib/private/victoriametrics"
+      "/var/lib/private/technitium-dns-server"
       "/opt/tiktok-bot"
       "/opt/vm-bot"
+      "/srv/nouride"
+      "/usr/local/lib/nouride-run"
+      "/usr/local/bin"
       "/root/.hermes"
+      "/root/hermes-mcp-servers"
+      "/root/gowa-archive"
+      "/root/hermes-workspace"
+      "/root/.ssh"
+      "/root/.gitconfig"
     ];
     exclude = [
       "/root/.hermes/cache"
-      "/var/lib/victoriametrics/tmp"
+      "/var/lib/private/victoriametrics/tmp"
+      "/srv/nouride/.nouride/tool-output"
       "*.sock"
     ];
     timerConfig = {

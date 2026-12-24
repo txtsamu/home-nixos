@@ -4,7 +4,7 @@
 # - MariaDB (11.8) serves BookStack, Passbolt, and Uptime Kuma (`kuma`).
 # - Nginx (used by Nextcloud & BookStack modules) binds strictly to 127.0.0.1
 #   so it never collides with Caddy on :80/:443.
-{ pkgs, ... }:
+{ config, pkgs, ... }:
 {
   services.postgresql = {
     enable = true;
@@ -63,6 +63,70 @@
   };
 
   networking.firewall.interfaces."podman+".allowedTCPPorts = [ 3306 ];
+
+  # Idempotently sync DB passwords & MariaDB container grants from agenix on
+  # boot so a bare-metal reinstall needs zero manual SQL before apps start.
+  systemd.services.databases-credentials-sync = {
+    description = "Sync PostgreSQL and MariaDB app passwords/grants from agenix";
+    after = [
+      "postgresql.service"
+      "mysql.service"
+    ];
+    wants = [
+      "postgresql.service"
+      "mysql.service"
+    ];
+    wantedBy = [ "multi-user.target" ];
+    before = [
+      "forgejo.service"
+      "phpfpm-nextcloud.service"
+      "phpfpm-bookstack.service"
+      "passbolt.service"
+      "uptime-kuma.service"
+    ];
+    path = [
+      pkgs.postgresql_16
+      pkgs.mariadb
+      pkgs.util-linux
+      pkgs.coreutils
+      pkgs.gnused
+    ];
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+    };
+    script = ''
+      set -euo pipefail
+
+      sync_pg() {
+        local user="$1" file="$2" pw
+        pw=$(tr -d '\r\n' < "$file")
+        runuser -u postgres -- psql -v ON_ERROR_STOP=1 -v user="$user" -v pw="$pw" \
+          -c "ALTER ROLE :\"user\" WITH PASSWORD :'pw';" >/dev/null
+      }
+
+      sync_pg forgejo "${config.age.secrets.forgejo-db-password.path}"
+      sync_pg nextcloud "${config.age.secrets.nextcloud-db-password.path}"
+
+      sync_maria() {
+        local user="$1" db="$2" file="$3" hosts="$4" pw esc
+        pw=$(tr -d '\r\n' < "$file")
+        esc=$(printf '%s' "$pw" | sed "s/'/''/g")
+        for h in $hosts; do
+          mariadb -e "
+            CREATE USER IF NOT EXISTS '$user'@'$h' IDENTIFIED BY '$esc';
+            ALTER USER '$user'@'$h' IDENTIFIED BY '$esc';
+            GRANT ALL PRIVILEGES ON \`$db\`.* TO '$user'@'$h';
+          "
+        done
+      }
+
+      sync_maria bookstack bookstack "${config.age.secrets.bookstack-db-password.path}" "localhost 127.0.0.1"
+      sync_maria passbolt passbolt "${config.age.secrets.passbolt-db-password.path}" "localhost 127.0.0.1 10.88.%"
+      sync_maria kuma kuma "${config.age.secrets.uptime-kuma-db-password.path}" "localhost 127.0.0.1"
+      mariadb -e "FLUSH PRIVILEGES;"
+    '';
+  };
 
   # Ensure Nginx never steals :80/:443 from Caddy when PHP apps enable it.
   services.nginx = {
