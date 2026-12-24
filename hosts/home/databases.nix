@@ -109,9 +109,9 @@
       sync_pg nextcloud "${config.age.secrets.nextcloud-db-password.path}"
 
       sync_maria() {
-        local user="$1" db="$2" file="$3" hosts="$4" pw esc
+        local user="$1" db="$2" file="$3" hosts="$4" pw esc q="'"
         pw=$(tr -d '\r\n' < "$file")
-        esc=$(printf '%s' "$pw" | sed "s/'/''/g")
+        esc=$(printf '%s' "$pw" | sed "s/$q/$q$q/g")
         for h in $hosts; do
           mariadb -e "
             CREATE USER IF NOT EXISTS '$user'@'$h' IDENTIFIED BY '$esc';
