@@ -129,7 +129,7 @@
   #
   # restartIfChanged/stopIfChanged = false: a `switch` must never run ExecStop
   # on a live node - that would kill every pod.
-  systemd.services.k3s-shutdown-cleanup = {
+  systemd.services.kube-shutdown-cleanup = {
     description = "Stop k3s pods and detach CSI iSCSI volumes before the network goes down";
     wantedBy = [ "multi-user.target" ];
     wants = [ "network-online.target" ];

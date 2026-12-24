@@ -5,10 +5,10 @@
 _: {
   # Cap the persistent journal. journald counts archived files against this
   # limit and rotates itself, so no logrotate is needed for it.
-  services.journald.extraConfig = ''
-    SystemMaxUse=300M
-    MaxRetentionSec=1month
-  '';
+  services.journald.settings.Journal = {
+    SystemMaxUse = "300M";
+    MaxRetentionSec = "1month";
+  };
 
   # Technitium (DynamicUser, logs under /var/log/private/technitium) writes one
   # file per day and never prunes. "e" = adjust an existing dir, and
