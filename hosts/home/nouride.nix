@@ -16,6 +16,7 @@ in
     "L+ /usr/bin/sh - - - - ${pkgs.bash}/bin/sh"
     "L+ /usr/bin/tar - - - - ${pkgs.gnutar}/bin/tar"
     "L+ /usr/bin/git - - - - ${pkgs.git}/bin/git"
+    "L+ /usr/bin/systemctl - - - - ${pkgs.systemd}/bin/systemctl"
     "d /var/lib/nouride-run 0700 root root -"
     "d /var/lib/nouride-run/systemd-units 0755 root root -"
     "C+ /var/lib/nouride-run/systemd-units/nouride.service 0644 root root - /srv/nouride/nouride.service"
