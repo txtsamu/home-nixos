@@ -27,6 +27,7 @@ in
     uid = 996;
     isSystemUser = true;
     group = "nouride";
+    extraGroups = [ "nr-agents" ];
     home = "${dir}/.nouride/home";
     shell = "/run/current-system/sw/bin/nologin";
   };
@@ -50,7 +51,7 @@ in
     path = [ "/run/current-system/sw" ];
 
     unitConfig = {
-      StartLimitBurst = 5;
+      StartLimitBurst = 10;
       StartLimitIntervalSec = 120;
     };
 
@@ -72,7 +73,7 @@ in
           + "[ -f \"$$p\" ] || exit 0; "
           + "n=$$(( $$(cat \"$$p.attempts\" 2>/dev/null || echo 0) + 1 )); echo \"$$n\" > \"$$p.attempts\"; "
           + "[ \"$$n\" -le 3 ] && exit 0; "
-          + "for f in nouride dashboard skills frontend run config.example.toml; do "
+          + "for f in nouride dashboard skills frontend run lib config.example.toml; do "
           + "[ -e \"$$d/.nouride-previous/$$f\" ] || continue; rm -rf \"$$d/$$f.failed\"; "
           + "[ -e \"$$d/$$f\" ] && mv \"$$d/$$f\" \"$$d/$$f.failed\"; "
           + "mv \"$$d/.nouride-previous/$$f\" \"$$d/$$f\"; done; "
@@ -102,8 +103,7 @@ in
         "/var/tmp:size=268435456,mode=1777"
       ];
       ProtectSystem = "strict";
-      ProtectHome = "read-only";
-      ReadWritePaths = [ dir ];
+      ReadWritePaths = [ dir "-/home" ];
       ProtectKernelTunables = true;
       ProtectKernelModules = true;
       ProtectControlGroups = "private";
@@ -142,6 +142,9 @@ in
   systemd.services."nouride-run@" = {
     description = "Nouride agent command";
     path = [ "/run/current-system/sw" ];
+    environment = {
+      NOURIDE_RUN_LEVEL = "3";
+    };
     serviceConfig = {
       Type = "simple";
       ExecStart =
@@ -156,6 +159,8 @@ in
       SyslogIdentifier = "nouride-run";
       ProtectSystem = "strict";
       ProtectHome = "read-only";
+      StateDirectory = "nouride-run";
+      StateDirectoryMode = "0700";
       ReadWritePaths = [
         "/etc"
         "-${dir}/.nouride/workspace"
@@ -164,6 +169,9 @@ in
         "-${dir}/.nouride/attachments"
         "-${dir}/.nouride/tool-output"
         "-${dir}/.nouride/credentials"
+        "-/usr/local/lib/nouride-run"
+        "-/usr/local/lib/nouride-pkg"
+        "-/usr/local/bin"
       ];
       CapabilityBoundingSet = [
         "CAP_SETUID"
