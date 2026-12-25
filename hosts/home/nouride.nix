@@ -16,6 +16,11 @@ in
     "L+ /usr/bin/sh - - - - ${pkgs.bash}/bin/sh"
     "L+ /usr/bin/tar - - - - ${pkgs.gnutar}/bin/tar"
     "L+ /usr/bin/git - - - - ${pkgs.git}/bin/git"
+    "d /var/lib/nouride-run 0700 root root -"
+    "d /var/lib/nouride-run/systemd-units 0755 root root -"
+    "C+ /var/lib/nouride-run/systemd-units/nouride.service 0644 root root - /srv/nouride/nouride.service"
+    "C+ /var/lib/nouride-run/systemd-units/nouride-run.socket 0644 root root - /srv/nouride/nouride-run.socket"
+    "C+ /var/lib/nouride-run/systemd-units/nouride-run@.service 0644 root root - /srv/nouride/nouride-run@.service"
   ];
 
   users.groups.nouride.gid = 994;
@@ -156,6 +161,7 @@ in
         + "--reads ${dir}/.nouride/agents --reads ${dir}/.nouride/jobs "
         + "--reads ${dir}/.nouride/attachments --reads ${dir}/.nouride/tool-output "
         + "--credentials ${dir}/.nouride/credentials --service-user nouride";
+      BindReadOnlyPaths = [ "/var/lib/nouride-run/systemd-units:/etc/systemd/system" ];
       StandardInput = "socket";
       StandardOutput = "socket";
       StandardError = "journal";
