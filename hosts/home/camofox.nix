@@ -52,6 +52,7 @@
       CAMOFOX_ADDONS = "/root/camofox-browser/addons/quetta_xpi";
       CAMOFOX_DISABLE_DEFAULT_ADDONS = "1";
       CAMOUFOX_INSTALL_DIR = "/root/camofox-browser/.camoufox";
+      LD_LIBRARY_PATH = pkgs.lib.makeLibraryPath [ pkgs.gtk3 ];
     };
     serviceConfig = {
       Type = "exec";
