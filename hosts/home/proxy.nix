@@ -54,6 +54,7 @@ let
     "passbolt.lan" = "127.0.0.1:8084";
     "forgejo.lan" = "127.0.0.1:3500";
     "perses.lan" = "127.0.0.1:8083";
+    "arcane.lan" = "127.0.0.1:3552";
 
     # Technitium's own web UI on this host - 127.0.0.1 keeps its local
     # meaning regardless of which host runs Caddy.

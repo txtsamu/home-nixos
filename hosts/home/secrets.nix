@@ -32,5 +32,6 @@
     snmp-auth-yml.file = ../../secrets/snmp-auth-yml.age;
     uptime-kuma-db-password.file = ../../secrets/uptime-kuma-db-password.age;
     uptime-kuma-env.file = ../../secrets/uptime-kuma-env.age;
+    arcane-env.file = ../../secrets/arcane-env.age;
   };
 }

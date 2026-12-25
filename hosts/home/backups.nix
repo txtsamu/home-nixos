@@ -83,6 +83,7 @@
       "/var/lib/memogram"
       "/var/lib/passbolt"
       "/var/lib/gowa"
+      "/var/lib/arcane"
       # DynamicUser services live under /var/lib/private/*; /var/lib/<name> is
       # only a symlink and Restic does not follow symlinks.
       "/var/lib/private/uptime-kuma"
