@@ -103,7 +103,10 @@ in
         "/var/tmp:size=268435456,mode=1777"
       ];
       ProtectSystem = "strict";
-      ReadWritePaths = [ dir "-/home" ];
+      ReadWritePaths = [
+        dir
+        "-/home"
+      ];
       ProtectKernelTunables = true;
       ProtectKernelModules = true;
       ProtectControlGroups = "private";
