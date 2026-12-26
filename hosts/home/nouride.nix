@@ -1,6 +1,22 @@
 { pkgs, ... }:
 let
   dir = "/srv/nouride";
+  launcher = pkgs.writeShellScript "nouride-launcher" ''
+    bin=/srv/nouride/nouride
+    if [ "$(id -u)" = 0 ]; then
+      key=$(grep -E '^[[:space:]]*(export[[:space:]]+)?NOURIDE_ENCRYPTION_KEY[[:space:]]*=' /etc/nouride/nouride.env 2>/dev/null | tail -n 1 | cut -d= -f2- | tr -d "\"' \t\r")
+      if [ -n "$key" ]; then
+        NOURIDE_ENCRYPTION_KEY=$key
+        export NOURIDE_ENCRYPTION_KEY
+      fi
+      unset key
+      export HOME=/srv/nouride/.nouride/home
+      export USER=root
+      export LOGNAME=root
+      exec "$bin" "$@"
+    fi
+    exec "$bin" "$@"
+  '';
 in
 {
   systemd.tmpfiles.rules = [
@@ -17,11 +33,8 @@ in
     "L+ /usr/bin/tar - - - - ${pkgs.gnutar}/bin/tar"
     "L+ /usr/bin/git - - - - ${pkgs.git}/bin/git"
     "L+ /usr/bin/systemctl - - - - ${pkgs.systemd}/bin/systemctl"
-    "d /var/lib/nouride-run 0700 root root -"
-    "d /var/lib/nouride-run/systemd-units 0755 root root -"
-    "C+ /var/lib/nouride-run/systemd-units/nouride.service 0644 root root - /srv/nouride/nouride.service"
-    "C+ /var/lib/nouride-run/systemd-units/nouride-run.socket 0644 root root - /srv/nouride/nouride-run.socket"
-    "C+ /var/lib/nouride-run/systemd-units/nouride-run@.service 0644 root root - /srv/nouride/nouride-run@.service"
+    "C+ /usr/local/bin/nouride 0755 root root - ${launcher}"
+    "R /usr/local/lib/nouride-run - - - -"
   ];
 
   users.groups.nouride.gid = 994;
@@ -69,7 +82,7 @@ in
 
     serviceConfig = {
       Type = "simple";
-      User = "nouride";
+      User = "root";
       WorkingDirectory = dir;
       UMask = "0027";
 
@@ -99,112 +112,17 @@ in
       KillSignal = "SIGTERM";
       KillMode = "mixed";
 
-      MemoryHigh = "80%";
+      MemoryHigh = "13356810240";
       OOMPolicy = "continue";
       Delegate = "yes";
 
-      NoNewPrivileges = true;
       TemporaryFileSystem = [
         "/tmp:size=1073741824,mode=1777"
-        "/var/tmp:size=268435456,mode=1777"
       ];
-      ProtectSystem = "strict";
-      ReadWritePaths = [
-        dir
-        "-/home"
-      ];
-      ProtectKernelTunables = true;
-      ProtectKernelModules = true;
-      ProtectControlGroups = "private";
-      RestrictSUIDSGID = true;
-      RestrictNamespaces = true;
-      LockPersonality = true;
-      CapabilityBoundingSet = "";
-      RestrictAddressFamilies = [
-        "AF_UNIX"
-        "AF_INET"
-        "AF_INET6"
-        "AF_NETLINK"
-      ];
-      RestrictRealtime = true;
 
       StandardOutput = "journal";
       StandardError = "journal";
       SyslogIdentifier = "nouride";
-    };
-  };
-
-  systemd.sockets.nouride-run = {
-    description = "Nouride agents' commands (socket)";
-    wantedBy = [ "sockets.target" ];
-    listenStreams = [ "/run/nouride-run.sock" ];
-    socketConfig = {
-      SocketUser = "root";
-      SocketGroup = "nouride";
-      SocketMode = "0660";
-      Accept = "yes";
-      RemoveOnStop = "yes";
-      MaxConnections = 64;
-    };
-  };
-
-  systemd.services."nouride-run@" = {
-    description = "Nouride agent command";
-    path = [ "/run/current-system/sw" ];
-    environment = {
-      NOURIDE_RUN_LEVEL = "3";
-    };
-    serviceConfig = {
-      Type = "simple";
-      ExecStart =
-        "/usr/local/lib/nouride-run/nouride-run serve "
-        + "--workspace ${dir}/.nouride/workspace "
-        + "--reads ${dir}/.nouride/agents --reads ${dir}/.nouride/jobs "
-        + "--reads ${dir}/.nouride/attachments --reads ${dir}/.nouride/tool-output "
-        + "--credentials ${dir}/.nouride/credentials --service-user nouride";
-      BindReadOnlyPaths = [ "/var/lib/nouride-run/systemd-units:/etc/systemd/system" ];
-      StandardInput = "socket";
-      StandardOutput = "socket";
-      StandardError = "journal";
-      SyslogIdentifier = "nouride-run";
-      ProtectSystem = "strict";
-      ProtectHome = "read-only";
-      StateDirectory = "nouride-run";
-      StateDirectoryMode = "0700";
-      ReadWritePaths = [
-        "/etc"
-        "-${dir}/.nouride/workspace"
-        "-${dir}/.nouride/agents"
-        "-${dir}/.nouride/jobs"
-        "-${dir}/.nouride/attachments"
-        "-${dir}/.nouride/tool-output"
-        "-${dir}/.nouride/credentials"
-        "-/usr/local/lib/nouride-run"
-        "-/usr/local/lib/nouride-pkg"
-        "-/usr/local/bin"
-      ];
-      CapabilityBoundingSet = [
-        "CAP_SETUID"
-        "CAP_SETGID"
-        "CAP_CHOWN"
-        "CAP_FOWNER"
-        "CAP_FSETID"
-        "CAP_DAC_OVERRIDE"
-        "CAP_DAC_READ_SEARCH"
-        "CAP_KILL"
-        "CAP_SYS_PTRACE"
-        "CAP_SYS_ADMIN"
-        "CAP_SYS_CHROOT"
-      ];
-      RestrictNamespaces = "mnt";
-      RestrictAddressFamilies = [
-        "AF_UNIX"
-        "AF_INET"
-        "AF_INET6"
-        "AF_NETLINK"
-      ];
-      LockPersonality = true;
-      RestrictRealtime = true;
     };
   };
 }
