@@ -33,7 +33,7 @@ in
     "L+ /usr/bin/tar - - - - ${pkgs.gnutar}/bin/tar"
     "L+ /usr/bin/git - - - - ${pkgs.git}/bin/git"
     "L+ /usr/bin/systemctl - - - - ${pkgs.systemd}/bin/systemctl"
-    "C+ /usr/local/bin/nouride 0755 root root - ${launcher}"
+    "L+ /usr/local/bin/nouride - - - - ${launcher}"
     "R /usr/local/lib/nouride-run - - - -"
   ];
 
