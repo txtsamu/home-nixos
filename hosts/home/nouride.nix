@@ -1,7 +1,7 @@
 { pkgs, ... }:
 let
   dir = "/srv/nouride";
-  launcher = pkgs.writeShellScript "nouride-launcher" ''
+  launcher = pkgs.writeShellScript "nouride" ''
     bin=/srv/nouride/nouride
     if [ "$(id -u)" = 0 ]; then
       key=$(grep -E '^[[:space:]]*(export[[:space:]]+)?NOURIDE_ENCRYPTION_KEY[[:space:]]*=' /etc/nouride/nouride.env 2>/dev/null | tail -n 1 | cut -d= -f2- | tr -d "\"' \t\r")
@@ -19,6 +19,8 @@ let
   '';
 in
 {
+  environment.systemPackages = [ launcher ];
+
   systemd.tmpfiles.rules = [
     "d /usr/sbin 0755 root root -"
     "L+ /usr/sbin/useradd - - - - ${pkgs.shadow}/bin/useradd"
