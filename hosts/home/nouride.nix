@@ -1,7 +1,7 @@
 { pkgs, ... }:
 let
   dir = "/srv/nouride";
-  launcher = pkgs.writeShellScript "nouride" ''
+  launcher = pkgs.writeShellScriptBin "nouride" ''
     bin=/srv/nouride/nouride
     if [ "$(id -u)" = 0 ]; then
       key=$(grep -E '^[[:space:]]*(export[[:space:]]+)?NOURIDE_ENCRYPTION_KEY[[:space:]]*=' /etc/nouride/nouride.env 2>/dev/null | tail -n 1 | cut -d= -f2- | tr -d "\"' \t\r")
@@ -35,7 +35,7 @@ in
     "L+ /usr/bin/tar - - - - ${pkgs.gnutar}/bin/tar"
     "L+ /usr/bin/git - - - - ${pkgs.git}/bin/git"
     "L+ /usr/bin/systemctl - - - - ${pkgs.systemd}/bin/systemctl"
-    "L+ /usr/local/bin/nouride - - - - ${launcher}"
+    "L+ /usr/local/bin/nouride - - - - ${launcher}/bin/nouride"
     "R /usr/local/lib/nouride-run - - - -"
   ];
 
