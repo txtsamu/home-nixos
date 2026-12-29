@@ -197,7 +197,6 @@ in
           after = deps;
         })
         {
-          hermes-gateway = [ "provision-venv-hermes.service" ];
           hermes-mcp = [ "provision-venv-hermes.service" ];
           proxmox-mcp-plus = [ "provision-venv-proxmox.service" ];
           headroom-proxy = [ "provision-venv-headroom.service" ];

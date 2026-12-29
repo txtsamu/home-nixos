@@ -1,6 +1,6 @@
 # T8 (txtsamu/claude-research#16): MCP trio on home.
 #
-# hermes-gateway, hermes-mcp, and proxmox-mcp-plus, built as systemd units
+# hermes-mcp and proxmox-mcp-plus, built as systemd units
 # that run the (uv-built) venvs under /opt - same "artifacts live outside the
 # Nix store" pattern as evomem (T7) and the other hand-provisioned binaries
 # this flake expects. The venvs are provisioned out of band (uv + a Nix
@@ -62,48 +62,9 @@ in
     libXtst
   ];
 
-  systemd.services.hermes-gateway = {
-    description = "Hermes Agent Gateway - Messaging Platform Integration";
-    after = [ "network-online.target" ];
-    wants = [ "network-online.target" ];
-    wantedBy = [ "multi-user.target" ];
-    startLimitIntervalSec = 0;
-    serviceConfig = {
-      Type = "simple";
-      User = "root";
-      Group = "root";
-      ExecStart = "${hermesBin}/python -m hermes_cli.main gateway run";
-      WorkingDirectory = "/root/.hermes";
-      Environment = [
-        "HOME=/root"
-        "USER=root"
-        "LOGNAME=root"
-        "PATH=${basePath}"
-        "VIRTUAL_ENV=${hermesVenv}"
-        "HERMES_HOME=/root/.hermes"
-        "HERMES_SUPERVISED_CHILD=1"
-        "NIX_LD_LIBRARY_PATH=${nixLdLibraryPath}"
-      ];
-      Restart = "always";
-      RestartSec = "5";
-      RestartForceExitStatus = "75";
-      RestartPreventExitStatus = "78";
-      KillMode = "mixed";
-      KillSignal = "SIGTERM";
-      ExecReload = "${pkgs.coreutils}/bin/kill -USR1 $MAINPID";
-      ExecStopPost = "${hermesBin}/python -m gateway.cgroup_cleanup";
-      TimeoutStopSec = "90";
-      StandardOutput = "journal";
-      StandardError = "journal";
-    };
-  };
-
   systemd.services.hermes-mcp = {
     description = "Hermes MCP Bridge (pre-warmed stdio daemon)";
-    after = [
-      "network.target"
-      "hermes-gateway.service"
-    ];
+    after = [ "network.target" ];
     wantedBy = [ "multi-user.target" ];
     serviceConfig = {
       Type = "simple";
