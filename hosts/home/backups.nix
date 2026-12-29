@@ -95,15 +95,13 @@
       "/srv/nouride"
       "/usr/local/lib/nouride-run"
       "/usr/local/bin"
-      "/root/.hermes"
-      "/root/hermes-mcp-servers"
       "/root/gowa-archive"
-      "/root/hermes-workspace"
+      "/root/mcp-servers"
+      "/root/claude-staging"
       "/root/.ssh"
       "/root/.gitconfig"
     ];
     exclude = [
-      "/root/.hermes/cache"
       "/var/lib/private/victoriametrics/tmp"
       "/srv/nouride/.nouride/tool-output"
       "*.sock"

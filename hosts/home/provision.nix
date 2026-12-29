@@ -39,14 +39,6 @@ let
   lockDir = "/var/lib/provision-venvs";
 
   sources = {
-    hermes = {
-      dir = "/opt/hermes-source";
-      # Same remote layout as the live checkout: origin = upstream (what
-      # `hermes update` pulls from), fork = txtsamu's fork.
-      url = "https://github.com/NousResearch/hermes-agent.git";
-      rev = "9e6f02538e9594978c569b31fadbf4ea532dad27";
-      post = "git remote add fork https://github.com/txtsamu/hermes-agent.git && ${pkgs.nodejs_22}/bin/npm ci --no-audit --no-fund";
-    };
     camofox = {
       dir = "/root/camofox-browser";
       url = "https://github.com/jo-inc/camofox-browser.git";
@@ -72,11 +64,6 @@ let
   };
 
   venvs = {
-    hermes = {
-      path = "/opt/hermes-venv";
-      lock = ./venvs/hermes.txt; # contains `-e file:///opt/hermes-source`
-      after = [ "provision-src-hermes.service" ];
-    };
     proxmox = {
       path = "/opt/proxmox-venv";
       lock = ./venvs/proxmox.txt;
@@ -197,7 +184,6 @@ in
           after = deps;
         })
         {
-          hermes-mcp = [ "provision-venv-hermes.service" ];
           proxmox-mcp-plus = [ "provision-venv-proxmox.service" ];
           headroom-proxy = [ "provision-venv-headroom.service" ];
           tiktok-bot = [ "provision-venv-tiktok-bot.service" ];

@@ -16,18 +16,7 @@
 #     with the hermes venv python instead of the host python.
 { config, pkgs, ... }:
 let
-  hermesVenv = "/opt/hermes-venv";
-  hermesBin = "${hermesVenv}/bin";
   proxmoxVenv = "/opt/proxmox-venv";
-  nodeBin = "${pkgs.nodejs_22}/bin";
-  # PATH for the hermes gateway + mcp child processes. Venv first (so
-  # `python`/`hermes` resolve there), then Nix node, the source's
-  # node_modules .bin (sidecar tooling), then system + /usr/local.
-  basePath = "${hermesBin}:${nodeBin}:/opt/hermes-source/node_modules/.bin:/run/current-system/sw/bin:/usr/local/bin:/usr/bin:/bin";
-  # Standard NixOS nix-ld buildEnv output (nixos/modules/programs/nix-ld.nix).
-  # environment.sessionVariables only covers login shells, so systemd units
-  # that spawn generic Linux binaries need this passed explicitly.
-  nixLdLibraryPath = "/run/current-system/sw/share/nix-ld/lib";
 in
 {
   # python3.13 + nodejs_22 referenced by the system so the venv base
@@ -61,26 +50,6 @@ in
     libXi
     libXtst
   ];
-
-  systemd.services.hermes-mcp = {
-    description = "Hermes MCP Bridge (pre-warmed stdio daemon)";
-    after = [ "network.target" ];
-    wantedBy = [ "multi-user.target" ];
-    serviceConfig = {
-      Type = "simple";
-      ExecStart = "${hermesBin}/python /root/.hermes/mcp-daemon.py";
-      Restart = "always";
-      RestartSec = "3";
-      User = "root";
-      Environment = [
-        "HOME=/root"
-        "PATH=${basePath}"
-        "NIX_LD_LIBRARY_PATH=${nixLdLibraryPath}"
-      ];
-      StandardOutput = "journal";
-      StandardError = "journal";
-    };
-  };
 
   systemd.services.proxmox-mcp-plus = {
     description = "ProxmoxMCP-Plus MCP Server";
