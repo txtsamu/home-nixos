@@ -6,7 +6,7 @@
 
   virtualisation.quadlet.containers.arcane = {
     containerConfig = {
-      image = "ghcr.io/getarcaneapp/manager@sha256:ff7209a78fe9aaaada80b743128330665f7d691864b6a1b93cb80304ab33b617";
+      image = "ghcr.io/getarcaneapp/manager@sha256:3a441961c54b369f552756428e018f2b75184b11391eb2ca86ad7b77bbbf97f6";
       publishPorts = [ "127.0.0.1:3552:3552" ];
       environments = {
         TZ = "Asia/Jakarta";
